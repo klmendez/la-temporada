@@ -68,7 +68,7 @@ export default function AdminAuth({ children }: AdminAuthProps) {
       if (error) throw error;
       const { data: allowed, error: checkError } = await supabase.rpc('is_avena_staff');
       if (checkError || !allowed) {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: 'local' });
         setError('Esta cuenta no está habilitada para administrar La Temporada.');
       }
     } catch (err: unknown) {

@@ -135,7 +135,7 @@ export default function AdminLayout({ accountLabel, activeSection, allowedSectio
   }
   const signOut = async () => {
     setMenu(null)
-    if (await canLeave()) void supabase?.auth.signOut()
+    if (await canLeave()) void supabase?.auth.signOut({ scope: 'local' })
   }
   const account = <>
     <button type="button" onClick={() => { setMenu(null); void toggleFullscreen() }}>

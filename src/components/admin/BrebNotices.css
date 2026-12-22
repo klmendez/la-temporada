@@ -244,3 +244,6 @@ html:has(.panel-dialog[open] > :is(.breb-fullscreen, .breb-celebration)) { scrol
 @media (prefers-reduced-motion: reduce) {
   .breb-progress, .breb-celebration, .breb-celebration *, .breb-monitor-message, .breb-monitor-message > svg { animation: none !important; }
 }
+.breb-push-setup { display: grid; gap: 12px; padding: clamp(16px, 5vw, 28px); max-width: 26rem; }
+.breb-push-setup :is(h2, p) { margin: 0; }
+.breb-push-setup button { min-height: 44px; }

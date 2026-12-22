@@ -1,0 +1,6 @@
+{
+  "id": "./admin/qr/", "name": "La Temporada · Caja QR", "short_name": "Caja QR",
+  "start_url": "./admin/qr/", "scope": "./admin/", "display": "standalone",
+  "background_color": "#ffffff", "theme_color": "#ffffff", "lang": "es-CO",
+  "icons": [{ "src": "./temporada/icono.png", "sizes": "192x192", "type": "image/png" }]
+}

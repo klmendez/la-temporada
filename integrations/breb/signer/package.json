@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "esbuild sign.js --bundle --format=iife --target=es2020 --global-name=BrebVapid --outfile=dist/Vapid.js"
+  },
+  "dependencies": { "@noble/curves": "1.9.7" },
+  "devDependencies": { "esbuild": "0.25.12" }
+}

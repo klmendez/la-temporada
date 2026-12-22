@@ -11,12 +11,13 @@ function QrScreen() {
   return <main className="qr-access-screen">
     <header className="qr-access-header">
       <img src={sitePath('temporada/logo-completo.webp')} alt="La Temporada" />
-      <button className="panel-secondary" onClick={() => void supabase?.auth.signOut()}>Salir</button>
+      <button className="panel-secondary" onClick={() => void supabase?.auth.signOut({ scope: 'local' })}>Salir</button>
     </header>
     <BrebReceive />
     <details className="breb-preferences">
       <summary>Avisos de sonido y voz</summary>
       <div className="breb-audio-controls">
+        <button type="button" className="panel-secondary" onClick={() => window.dispatchEvent(new Event('breb-push-settings'))}>Avisos con pantalla bloqueada</button>
         <button className="panel-secondary" aria-pressed={alerts?.soundEnabled} onClick={() => void alerts?.toggleSound()}>Sonido</button>
         <button className="panel-secondary" aria-pressed={alerts?.voiceEnabled} disabled={!alerts?.canSpeak} onClick={() => alerts?.toggleVoice()}>Voz</button>
         {alerts?.retry && <button className="panel-secondary" onClick={alerts.retryAudio}>Escuchar aviso pendiente</button>}

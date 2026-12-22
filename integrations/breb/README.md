@@ -20,10 +20,16 @@ También admite pagos QR de Bancolombia enviados por **alertasynotificaciones@ay
 
 3. Ejecuta **activarBreb** y acepta la autorización de Google. Se crea un disparador cada minuto. Puedes ver los resultados en **Ejecuciones**. El conector procesa los avisos nuevos, con dos minutos de solapamiento. Los reintentos usan el identificador original del mensaje y, si existe, la referencia de la transacción. Dos pagos diferentes del mismo valor y persona se conservan por separado.
 4. En cada Gmail receptor, añade el buzón central configurado como dirección de reenvío y confirma la solicitud en el buzón central. Crea un filtro con el remitente y el asunto indicados arriba y elige **Reenviarlo a**. Usa el reenvío automático que conserva el mensaje bancario original. [Guía de Gmail](https://support.google.com/mail/answer/10957?hl=es)
-5. En el portal abre **Pagos Bre-B → Avisos de sonido y voz** con un perfil de caja o administrador. Mantén abierta la pestaña de trabajo. La lectura funciona también al pasar a ventas o inventario. Solo una terminal reclama el audio de cada aviso. **Repetir último aviso** lee el más reciente a petición.
+5. Inicia sesión en cada equipo con el acceso QR, de caja o de administración. Pulsa **Activar avisos en este equipo** y acepta el permiso. En iPhone, añade primero la página a inicio desde Safari. El panel abierto reproduce la voz por equipo. El sistema gestiona el sonido en la pantalla bloqueada. Para probar la entrega, abre **Avisos de sonido y voz → Avisos con pantalla bloqueada → Probar notificación**.
 6. Comprueba la primera notificación real comparándola con los movimientos del banco. Si falta un aviso, revisa el buzón central, el filtro, el destinatario original y las ejecuciones del script. Una firma que no se pueda verificar o un formato distinto a los admitidos se descarta. Si otro banco también enviará avisos, se necesita una muestra de su formato y remitente.
 
 Para detener la lectura del buzón, elimina el disparador **leerBreb** en Apps Script. Para retirar una cuenta personal, quítala de **CORREOS_RECEPTORES** y desactiva su filtro de reenvío.
+
+### Despliegue de las notificaciones de sistema
+
+Aplica `20261222_breb_push.sql`. Genera una única pareja VAPID P-256 en el servidor y guarda en `breb_private.push_config` la clave pública sin comprimir y el escalar privado codificados en base64url sin relleno. Conserva la pareja para las suscripciones existentes. Ejecuta `npm ci` y `npm run build` en `integrations/breb/signer`. Sube el archivo generado `dist/Vapid.js` y `Push.gs` al mismo proyecto privado de Apps Script junto a `Correo.gs` y actualiza su despliegue.
+
+El conector despierta cada suscripción mediante Web Push. El dispositivo consulta los identificadores pendientes y confirma la entrega al mostrar el aviso. La cola caduca a los diez minutos. Cerrar sesión en un equipo elimina su registro de envío. Los avisos de prueba tienen un texto propio y no crean movimientos en el historial.
 
 ## Recibir y verificar
 

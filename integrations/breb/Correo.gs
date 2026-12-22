@@ -121,6 +121,11 @@ function procesarLoteBreb(diagnostico, nonce) {
     enviarAvisos(batch, project, key, api, recipients, diagnostico, holder, CacheService.getScriptCache());
     if (batch.nextPageToken) props.setProperty('BREB_PAGINA',batch.nextPageToken);
     else { props.setProperty('BREB_DESDE',String(end)); props.deleteProperty('BREB_HASTA'); props.deleteProperty('BREB_PAGINA'); }
+    // El disparador de un minuto también reintenta envíos cuando todas las cajas están cerradas.
+    if (!nonce || batch.messages?.length) {
+      try { enviarPushBreb(project, key, api); }
+      catch { console.error('No se completó el envío push. La cola se reintentará.'); }
+    }
     return true;
   } finally { lock.releaseLock(); }
 }

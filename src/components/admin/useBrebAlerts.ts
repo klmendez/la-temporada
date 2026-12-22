@@ -189,6 +189,7 @@ export function useBrebAlerts(offline: boolean) {
     const announce = () => {
       const notice = queue[0]
       if (!notice || notice.id === announcedId.current || busy.current) return
+      if (document.hidden && 'Notification' in window && Notification.permission === 'granted') return
       if (canSpeak && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return
       void playClaimed(notice)
     }

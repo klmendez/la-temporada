@@ -101,6 +101,7 @@ export default function BrebNotices() {
     <details className="breb-preferences">
       <summary>Avisos de sonido y voz</summary>
       <div className="breb-audio-controls">
+        <button type="button" className="panel-secondary" onClick={() => window.dispatchEvent(new Event('breb-push-settings'))}>Avisos con pantalla bloqueada</button>
         <button type="button" className="panel-secondary" aria-pressed={alerts.soundEnabled} onClick={() => void alerts.toggleSound()}>
           <Volume2 size={18} aria-hidden /> Sonido
         </button>

@@ -6,6 +6,12 @@ const root = document.getElementById('root')!
 const base = import.meta.env.BASE_URL
 const appPath = location.pathname.startsWith(base) ? location.pathname.slice(base.length) : ''
 const isAdmin = /^admin(?:\/|$)/.test(appPath)
+if (isAdmin) {
+  const manifest = document.createElement('link')
+  manifest.rel = 'manifest'
+  manifest.href = base + (/^admin\/qr(?:\/|$)/.test(appPath) ? 'breb-qr.webmanifest' : 'breb-admin.webmanifest')
+  document.head.append(manifest)
+}
 // Una carga por aplicación: con ambas en la misma función, Vite solo enlaza los estilos de una al compilar.
 const App = isAdmin ? lazy(() => import('./nonitas/AdminApp')) : lazy(() => import('./nonitas/Tienda'))
 createRoot(root).render(

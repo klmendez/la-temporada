@@ -1,0 +1,6 @@
+{
+  "id": "./admin/", "name": "La Temporada · Administración", "short_name": "La Temporada",
+  "start_url": "./admin/", "scope": "./admin/", "display": "standalone",
+  "background_color": "#ffffff", "theme_color": "#ffffff", "lang": "es-CO",
+  "icons": [{ "src": "./temporada/icono.png", "sizes": "192x192", "type": "image/png" }]
+}
