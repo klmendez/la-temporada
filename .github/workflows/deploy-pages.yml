@@ -29,9 +29,9 @@ jobs:
       - run: npm run build
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          VITE_TEMPORADA_BREB_KEY: ${{ vars.VITE_TEMPORADA_BREB_KEY }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://ghmjzmbgpcdztkyimhsu.supabase.co' }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_7KYqBLjgpWYe2_DyvRmYZg_h2nrIjPy' }}
+          VITE_TEMPORADA_BREB_KEY: ${{ vars.VITE_TEMPORADA_BREB_KEY || '0094113719' }}
       - run: node scripts/prepare-pages.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
