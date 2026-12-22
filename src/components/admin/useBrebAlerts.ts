@@ -4,7 +4,6 @@ import { sitePath } from '../../lib/sitePath'
 import { brebFields, brebPhrase, paymentTime, type BrebAnnouncement, type BrebNotice } from './brebData'
 
 const recentWindow = 10 * 60_000
-const pendingKey = 'temporada-breb-pending-verified-id'
 const soundKey = 'temporada-breb-sound'
 const voiceKey = 'temporada-breb-voice'
 
@@ -17,13 +16,6 @@ function preference(key: string, fallback = false) {
 
 function savePreference(key: string, enabled: boolean) {
   try { localStorage.setItem(key, enabled ? 'on' : 'off') } catch { /* Sigue disponible durante esta sesión. */ }
-}
-
-function savePending(id: number | null) {
-  try {
-    if (id === null) sessionStorage.removeItem(pendingKey)
-    else sessionStorage.setItem(pendingKey, String(id))
-  } catch { /* Sigue disponible durante esta sesión. */ }
 }
 
 function playVoice(text: string) {
@@ -54,9 +46,7 @@ export function useBrebAlerts(offline: boolean) {
   const preferVoice = useRef(voiceEnabled)
   const audio = useRef<HTMLAudioElement | null>(null)
   const busy = useRef(false)
-  const claiming = useRef(false)
   const announcedId = useRef<number | null>(null)
-  const visibleId = queue[0]?.id
   const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window
   const dismiss = useCallback(() => setQueue(previous => previous.slice(1)), [])
 
@@ -190,46 +180,22 @@ export function useBrebAlerts(offline: boolean) {
         try { await playVoice(brebPhrase(notice)); played = true }
         catch { setAudioError('El navegador no pudo leer el aviso en voz alta.') }
       }
-      if (played) savePending(null)
-      else setRetry(notice)
+      if (!played) setRetry(notice)
     } finally { busy.current = false }
   }, [accessSound, canSpeak])
 
   useEffect(() => {
-    const db = supabase
-    if (!db || offline || !ready || (!soundEnabled && !voiceEnabled) || retry) return
-    let active = true
-    const announce = async () => {
-      // Si llegan varios abonos juntos, espera a que aparezca el siguiente antes de leerlo.
-      if (claiming.current || busy.current || visibleId === announcedId.current) return
+    if (offline || !ready || (!soundEnabled && !voiceEnabled) || retry) return
+    const announce = () => {
+      const notice = queue[0]
+      if (!notice || notice.id === announcedId.current || busy.current) return
       if (canSpeak && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return
-      claiming.current = true
-      try {
-        let pending = 0
-        try { pending = Number(sessionStorage.getItem(pendingKey)) } catch { /* Sigue disponible durante esta sesión. */ }
-        if (pending) {
-          const { data, error } = await db.from('breb_notices').select('id,payer,amount')
-            .eq('id', pending).not('bank_source', 'is', null).maybeSingle()
-          if (error) throw error
-          if (!active) return
-          if (data) { await playClaimed(data as BrebAnnouncement); return }
-          savePending(null)
-        }
-        const { data, error } = await db.rpc('claim_breb_verified_announcement')
-        if (error) throw error
-        const notice = (data as BrebAnnouncement[] | null)?.[0]
-        if (notice) {
-          savePending(notice.id)
-          if (active) await playClaimed(notice)
-        }
-      } catch {
-        if (active) setAudioError('No pudimos consultar los avisos de audio. Reintentando…')
-      } finally { claiming.current = false }
+      void playClaimed(notice)
     }
-    void announce()
+    announce()
     const timer = window.setInterval(announce, 3000)
-    return () => { active = false; window.clearInterval(timer) }
-  }, [canSpeak, offline, playClaimed, ready, retry, soundEnabled, visibleId, voiceEnabled])
+    return () => window.clearInterval(timer)
+  }, [canSpeak, offline, playClaimed, queue, ready, retry, soundEnabled, voiceEnabled])
 
   async function toggleSound() {
     const enabled = !preferSound.current
