@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, History, RotateCcw, ScanLine, Speech, Volume2, X } from 'lucide-react'
 import AdminDialog from './AdminDialog'
 import BrebHistory from './BrebHistory'
@@ -19,6 +19,7 @@ export function BrebCelebration({ notice, dismiss, hasNext }: {
 }) {
   const [compact, setCompact] = useState(false)
   const [focused, setFocused] = useState(false)
+  const location = useLocation()
   const bank = brebBank(notice)
   const amount = brebMoney(notice.amount)
 
@@ -77,7 +78,7 @@ export function BrebCelebration({ notice, dismiss, hasNext }: {
     onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false) }}>
     {body}
     <div className="breb-celebration-actions">
-      <Link to={historyPath} onClick={dismiss}>Ver historial</Link>
+      {!location.pathname.startsWith('/admin/qr') && <Link to={historyPath} onClick={dismiss}>Ver historial</Link>}
       <button type="button" onClick={dismiss} aria-label="Cerrar aviso de pago"><X size={20} aria-hidden /></button>
     </div>
   </aside>

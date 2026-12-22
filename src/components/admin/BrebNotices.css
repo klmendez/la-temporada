@@ -6,6 +6,9 @@
   margin-inline: auto;
   min-inline-size: 0;
 }
+.qr-access-screen { width: min(100%, 55rem); margin: auto; padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); display: grid; gap: 1rem; }
+.qr-access-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.qr-access-header img { width: 8rem; height: 4.75rem; object-fit: contain; }
 .breb-views {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

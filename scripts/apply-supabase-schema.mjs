@@ -48,6 +48,7 @@ const files = [
   '../supabase/migrations/20261221_breb_pagos.sql',
   '../supabase/migrations/20261221_breb_cotejar_avisos.sql',
   '../supabase/migrations/20261221_breb_consulta_rapida.sql',
+  '../supabase/migrations/20261222_breb_acceso_qr.sql',
 ];
 const schema = files.map((file) => {
   const source = fs.readFileSync(new URL(file, import.meta.url), 'utf8');

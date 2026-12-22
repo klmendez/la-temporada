@@ -6,6 +6,7 @@ import { SectionFailed, Skeleton } from '../components/admin/AdminState'
 import AdminFeedback from '../components/admin/ui/AdminFeedback'
 import { discardChanges, hasUnsavedChanges } from '../components/admin/useUnsavedChanges'
 import AdminDashboard from '../pages/AdminDashboard'
+import QrAccess from '../components/admin/QrAccess'
 import '../index.css'
 import './admin.css'
 
@@ -37,6 +38,9 @@ const router = createBrowserRouter([{
     { path: '/admin/pedido/:id', element: <OrderDetailPage /> },
     { path: '*', element: <Navigate to="/admin" replace /> },
   ],
+}, {
+  path: '/admin/qr',
+  element: <div className="nonitas-admin"><QrAccess /></div>,
 }], { basename: import.meta.env.BASE_URL })
 
 export default function AdminApp() {
