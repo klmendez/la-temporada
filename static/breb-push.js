@@ -2,6 +2,29 @@
 const config = new URL(self.location.href).searchParams
 const admin = new URL('admin/', self.registration.scope)
 
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()))
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()))
+
+// Android puede conservar una ventana marcada como visible al bloquearse.
+// Solo se silencia el segundo tono si el panel activo ya reprodujo ese pago.
+async function foregroundAudio() {
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  const panel = windows.find(w => w.focused && w.visibilityState === 'visible' &&
+    (w.url.split('?')[0] === admin.href.slice(0, -1) || w.url.startsWith(admin.href)))
+  if (!panel) return null
+  return new Promise(resolve => {
+    const channel = new MessageChannel()
+    const finish = id => {
+      clearTimeout(timer)
+      channel.port1.close()
+      resolve(id)
+    }
+    const timer = setTimeout(() => finish(null), 250)
+    channel.port1.onmessage = event => finish(event.data)
+    panel.postMessage({ type: 'breb-audio' }, [channel.port2])
+  })
+}
+
 async function rpc(name, body) {
   const response = await fetch(config.get('db') + '/rest/v1/rpc/' + name, {
     method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error',
@@ -23,12 +46,13 @@ async function receive() {
     await self.registration.showNotification('La Temporada', { ...options, body: 'Abre el panel para consultar tus avisos.', tag: 'breb-conexion' })
     return
   }
-  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-  const visible = windows.some(w => w.visibilityState === 'visible' && (w.url.split('?')[0] === admin.href.slice(0,-1) || w.url.startsWith(admin.href)))
+  const played = tickets.some(item => item.payment) ? await foregroundAudio().catch(() => null) : null
   for (const item of tickets) {
+    const silent = Boolean(item.payment && played && item.notice === played)
     await self.registration.showNotification(item.payment ? 'Transacción verificada' : 'Aviso de prueba de La Temporada', {
       ...options, body: item.payment ? 'La Temporada recibió un pago Bre-B.' : 'Este equipo puede recibir avisos Bre-B.',
-      tag: 'breb-' + item.ticket, silent: Boolean(item.payment && visible), data: { qr: item.qr },
+      tag: 'breb-' + item.ticket, silent, data: { qr: item.qr },
+      ...(!silent && { vibrate: [200, 100, 200] }),
     })
   }
   if (tickets.length) await rpc('ack_breb_push', { p_endpoint: subscription.endpoint, p_tickets: tickets.map(t => t.ticket) })

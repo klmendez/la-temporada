@@ -5,6 +5,7 @@ import AdminDialog from './AdminDialog'
 
 const supported = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window
 const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+const android = /Android/i.test(navigator.userAgent)
 const installFirst = appleMobile && !window.matchMedia('(display-mode: standalone)').matches && !(navigator as Navigator & { standalone?: boolean }).standalone
 const qr = () => /\/admin\/qr\/?$/.test(location.pathname)
 
@@ -29,8 +30,10 @@ export default function BrebPushSetup({ suspended }: { suspended: boolean }) {
   const [active, setActive] = useState(false)
   const [error, setError] = useState('')
   const [tested, setTested] = useState(false)
+  const [permission, setPermission] = useState(() => supported ? Notification.permission : 'default')
   const setup = useRef<Awaited<ReturnType<typeof prepare>> | null>(null)
   const dismissed = useRef(false)
+  const activating = useRef(false)
   const close = () => { dismissed.current = true; setOpen(false) }
   const save = useCallback(async (test: boolean, granted?: PushSubscription) => {
     const current = setup.current
@@ -48,7 +51,7 @@ export default function BrebPushSetup({ suspended }: { suspended: boolean }) {
     let preparing = false
     const expose = () => { setOpen(true); setTested(false) }
     async function sync() {
-      if (preparing || document.hidden) return
+      if (preparing || document.hidden || activating.current) return
       preparing = true
       try {
         if (!supported || installFirst) {
@@ -58,12 +61,14 @@ export default function BrebPushSetup({ suspended }: { suspended: boolean }) {
         setup.current ??= await prepare()
         if (!mounted) return
         setReady(true)
+        setPermission(Notification.permission)
+        setError('')
         if (Notification.permission === 'granted') {
           await save(false)
           if (mounted) { setActive(true); setError('') }
         } else {
           setActive(false)
-          if (!dismissed.current && Notification.permission === 'default') setOpen(true)
+          if (!dismissed.current) setOpen(true)
         }
       } catch {
         if (mounted) { setActive(false); setError('No se pudo conectar este equipo. Comprueba la conexión y vuelve a intentar.'); if (!dismissed.current) setOpen(true) }
@@ -82,6 +87,8 @@ export default function BrebPushSetup({ suspended }: { suspended: boolean }) {
   }, [save])
 
   async function activate() {
+    if (activating.current) return
+    activating.current = true
     setBusy(true)
     setError('')
     try {
@@ -90,34 +97,52 @@ export default function BrebPushSetup({ suspended }: { suspended: boolean }) {
         setReady(true)
         return
       }
+      if (Notification.permission === 'default' && !appleMobile) {
+        const decision = await Notification.requestPermission()
+        setPermission(decision)
+        if (decision === 'denied') return
+        if (decision !== 'granted') {
+          setError('Toca Activar y elige Permitir para recibir avisos.')
+          return
+        }
+      }
       // Safari requiere iniciar la suscripción directamente desde el toque de la trabajadora.
       const { registration, applicationServerKey } = setup.current
       const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })
       await save(true, subscription)
       setActive(true)
       setTested(true)
-    } catch {
-      setError(Notification.permission === 'denied' ? 'El permiso está bloqueado en los ajustes del dispositivo.'
+    } catch (reason) {
+      const limited = reason && typeof reason === 'object' && 'code' in reason && reason.code === 'PT429'
+      setError(limited ? 'Espera 30 segundos entre pruebas.'
+        : Notification.permission === 'denied' ? ''
         : Notification.permission === 'default' ? 'Puedes activar el permiso cuando quieras.'
         : 'No pudimos registrar el equipo. Comprueba la conexión y vuelve a intentar.')
+    } finally {
+      activating.current = false
+      setPermission(Notification.permission)
+      setBusy(false)
     }
-    finally { setBusy(false) }
   }
 
   if (!open || suspended) return null
-  const blocked = supported && Notification.permission === 'denied'
+  const blocked = supported && permission === 'denied'
   return <AdminDialog title="Avisos de pagos en este equipo" close={close}>
     <div className="breb-push-setup">
-      <h2>Avisos de pagos en este equipo</h2>
-      <p>{installFirst ? 'En Safari, toca Compartir y Agregar a inicio. Abre La Temporada desde ese ícono e inicia sesión para activar los avisos.'
+      <h2>{tested && !blocked ? 'Bloquea la pantalla ahora' : 'Avisos con pantalla bloqueada'}</h2>
+      <p role="status">{installFirst ? 'En Safari, toca Compartir y Agregar a inicio. Abre La Temporada desde ese ícono e inicia sesión para activar los avisos.'
         : !supported ? 'Este navegador no admite avisos con la pantalla bloqueada.'
+        : blocked && android ? 'En Chrome, toca el ícono junto a la dirección. En Permisos, activa Notificaciones y vuelve aquí.'
         : blocked ? 'Permite las notificaciones de La Temporada en los ajustes del navegador o del dispositivo.'
-        : tested ? 'Aviso de prueba solicitado. Puede tardar un minuto en llegar.'
-        : active ? 'Este equipo está registrado para recibir avisos de pagos verificados.'
-        : 'Recibe un aviso de Bre-B aunque cierres la página o bloquees el celular. El sonido sigue los ajustes de tu equipo.'}</p>
+        : tested ? 'Aviso de prueba solicitado. Tienes 12 segundos para bloquear el celular. El aviso puede tardar algo más de un minuto.'
+        : active ? 'Este equipo tiene permiso para recibir avisos. Prueba el tono de notificación de tu celular.'
+        : 'Activa las notificaciones y elige Permitir. Te enviaremos un aviso de prueba para comprobar el sonido.'}</p>
+      {android && supported && !blocked && (active || tested) && <p className="panel-note">
+        <strong>¿Llegó sin sonido?</strong> Mantén pulsado el aviso, elige Alertas o Predeterminada y selecciona un tono en Sonido. Revisa el volumen de notificaciones y el modo No molestar.
+      </p>}
       {error && <p role="status">{error}</p>}
       {supported && !installFirst && !blocked && !tested && <button type="button" className="panel-primary" disabled={busy || (!ready && !error)} onClick={() => void activate()}>
-        {busy ? 'Conectando…' : active ? 'Probar notificación' : 'Activar avisos en este equipo'}
+        {busy ? 'Conectando…' : !ready ? 'Reintentar conexión' : active ? 'Probar sonido al bloquear' : 'Activar avisos en este equipo'}
       </button>}
       <button type="button" className="panel-secondary" onClick={close}>{active || installFirst || blocked || !supported ? 'Entendido' : 'Ahora no'}</button>
     </div>

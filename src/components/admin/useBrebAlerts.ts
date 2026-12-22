@@ -47,8 +47,20 @@ export function useBrebAlerts(offline: boolean) {
   const audio = useRef<HTMLAudioElement | null>(null)
   const busy = useRef(false)
   const announcedId = useRef<number | null>(null)
+  const playedId = useRef<number | null>(null)
   const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window
   const dismiss = useCallback(() => setQueue(previous => previous.slice(1)), [])
+
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return
+    const reportSound = (event: MessageEvent) => {
+      if (event.data?.type !== 'breb-audio') return
+      const foreground = document.visibilityState === 'visible' && document.hasFocus()
+      event.ports[0]?.postMessage(foreground && playedId.current ? String(playedId.current) : null)
+    }
+    navigator.serviceWorker.addEventListener('message', reportSound)
+    return () => navigator.serviceWorker.removeEventListener('message', reportSound)
+  }, [])
 
   useEffect(() => {
     const db = supabase
@@ -173,6 +185,7 @@ export function useBrebAlerts(offline: boolean) {
           const beep = accessSound()
           beep.currentTime = 0
           await beep.play()
+          if (!beep.muted) playedId.current = notice.id
           played = true
         } catch { setAudioError('El navegador bloqueó el sonido del aviso.') }
       }

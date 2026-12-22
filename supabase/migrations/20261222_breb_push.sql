@@ -50,7 +50,12 @@ begin
  on conflict(endpoint) do update set session_id=excluded.session_id,qr=excluded.qr returning id into device;
  if p_test then
    update breb_private.push_devices set last_test=now() where id=device and (last_test is null or last_test < now()-interval '30 seconds');
-   if found then insert into breb_private.push_jobs(device_id) values(device); end if;
+   if found then
+     -- Da tiempo para bloquear la pantalla. La prueba se programa en el servidor.
+     insert into breb_private.push_jobs(device_id,next_try) values(device,now()+interval '12 seconds');
+   elsif not exists (select 1 from breb_private.push_jobs where device_id=device and notice_id is null and not received) then
+     raise exception 'Espera 30 segundos entre pruebas' using errcode='PT429';
+   end if;
  end if;
 end $$;
 
@@ -106,11 +111,14 @@ begin
 end $$;
 
 -- El endpoint es una capacidad privada del navegador. Solo devuelve identificadores y el tipo de aviso.
-create or replace function public.read_breb_push(p_endpoint text)
-returns table(ticket text, payment boolean, qr boolean)
+drop function if exists public.read_breb_push(text);
+create function public.read_breb_push(p_endpoint text)
+returns table(ticket text, payment boolean, qr boolean, notice text)
 language sql stable security definer set search_path='' as $$
- select j.id::text,j.notice_id is not null,d.qr from breb_private.push_jobs j join breb_private.active_push_devices d on j.device_id=d.id
- where d.endpoint=p_endpoint and not j.received and j.created_at>=now()-interval '10 minutes' order by j.id
+ select j.id::text,j.notice_id is not null,d.qr,j.notice_id::text
+ from breb_private.push_jobs j join breb_private.active_push_devices d on j.device_id=d.id
+ where d.endpoint=p_endpoint and not j.received and j.created_at>=now()-interval '10 minutes'
+ and (j.notice_id is not null or j.created_at<=now()-interval '12 seconds') order by j.id
 $$;
 create or replace function public.ack_breb_push(p_endpoint text,p_tickets bigint[]) returns void
 language sql security definer set search_path='' as $$
