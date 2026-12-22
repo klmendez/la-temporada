@@ -1,0 +1,33 @@
+// Medidas de las fotos recortadas en static/temporada/carta.
+export const photoDimensions: Record<
+  string,
+  { width: number; height: number; sizes: number[] }
+> = {
+  'accesorio-verde': { width: 590, height: 820, sizes: [128, 256, 480] },
+  'camiseta-azul': { width: 628, height: 820, sizes: [128, 256, 480] },
+  'camiseta-blanca-100': { width: 642, height: 820, sizes: [128, 256, 480] },
+  'camiseta-dama-blanca': { width: 625, height: 820, sizes: [128, 256, 480] },
+  'camiseta-negra': { width: 640, height: 820, sizes: [128, 256, 480] },
+  'gorro-blanco-reno': { width: 607, height: 820, sizes: [128, 256, 480] },
+  'gorro-grinch': { width: 653, height: 820, sizes: [128, 256, 480] },
+  'gorro-reno': { width: 549, height: 820, sizes: [128, 256, 480] },
+  'gorro-rojo-clasico': { width: 820, height: 804, sizes: [128, 256, 480] },
+  'gorro-rojo-felpa': { width: 677, height: 820, sizes: [128, 256, 480] },
+  'gorro-rojo-largo': { width: 679, height: 820, sizes: [128, 256, 480] },
+  'gorro-rojo-reno': { width: 708, height: 820, sizes: [128, 256, 480] },
+  'gorro-tejido-rojo-verde': { width: 820, height: 802, sizes: [128, 256, 480] },
+  'gorro-tejido-verde': { width: 805, height: 820, sizes: [128, 256, 480] },
+  'gorro-verde': { width: 703, height: 820, sizes: [128, 256, 480] },
+  'gorro-verde-luces': { width: 630, height: 820, sizes: [128, 256, 480] },
+  'peluche-gato-interactivo': { width: 596, height: 820, sizes: [128, 256, 480] },
+  'peluche-vaca-rosada': { width: 540, height: 820, sizes: [128, 256, 480] },
+  'peluche-vaca-cafe': { width: 557, height: 820, sizes: [128, 256, 480] },
+  'peluche-capibara-gigante': { width: 580, height: 820, sizes: [128, 256, 480] },
+  'peluche-stitch': { width: 760, height: 820, sizes: [128, 256, 480] },
+  'perrito-paw-paw': { width: 725, height: 820, sizes: [128, 256, 480] },
+  'kit-arte-maletin': { width: 820, height: 488, sizes: [128, 256, 480] },
+  'kit-maquillaje': { width: 820, height: 585, sizes: [128, 256, 480] },
+  'squishy-antiestres': { width: 784, height: 820, sizes: [128, 256, 480] },
+  'bloques-construccion': { width: 640, height: 712, sizes: [128, 256, 480] },
+  'pistola-hidrogel': { width: 820, height: 568, sizes: [128, 256, 480] },
+}

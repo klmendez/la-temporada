@@ -1,46 +1,22 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,700&display=swap');
+/* Utilidades del panel. Solo se analizan los archivos que el panel carga. */
+@import "tailwindcss" source(none);
+@source "./components/admin";
+@source "./components/AdminAuth.tsx";
+@source "./components/PageErrorBoundary.tsx";
+@source "./pages/AdminDashboard.tsx";
+@source "./pages/admin";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@theme {
+  --font-sans: Nunito, system-ui, sans-serif;
+  --font-serif: Baloo, Nunito, sans-serif;
+  --color-rojo: #a62454;
+  --color-rojo-dark: #4b1429;
+  --color-rojo-light: #fce6ee;
 }
 
-body {
-  font-family: 'Montserrat', sans-serif;
-  background-color: #FFFBF0;
-  color: #111;
-}
-
-#root {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-@keyframes marquee {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-marquee {
-  animation: marquee 20s linear infinite;
-  display: flex;
-  width: max-content;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-.scrollbar-hide {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: #fff8fa; color: #4a2133; }
+  h1, h2, h3, h4 { font-weight: 700; }
+  button { cursor: pointer; }
 }

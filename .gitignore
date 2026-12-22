@@ -11,6 +11,15 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
+exports/
+outputs/
+tmp_invoice_build/
+invoice_data.json
+*.tsbuildinfo
+build-check.txt
 
 # Editor directories and files
 .vscode/*

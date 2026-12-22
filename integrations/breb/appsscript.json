@@ -1,0 +1,8 @@
+{
+  "timeZone": "America/Bogota",
+  "runtimeVersion": "V8",
+  "exceptionLogging": "STACKDRIVER",
+  "webapp": {"access": "ANYONE_ANONYMOUS", "executeAs": "USER_DEPLOYING"},
+  "dependencies": {"enabledAdvancedServices": [{"userSymbol": "Gmail", "version": "v1", "serviceId": "gmail"}]},
+  "oauthScopes": ["https://www.googleapis.com/auth/gmail.readonly", "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/script.scriptapp"]
+}

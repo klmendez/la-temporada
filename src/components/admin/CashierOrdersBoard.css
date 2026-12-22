@@ -1,0 +1,28 @@
+.co-places { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; margin-top: .5rem; }
+@media (min-width: 641px) { .co-places { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); } }
+.co-places button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem; padding: .7rem .85rem; border: 1px solid var(--panel-line); border-radius: var(--panel-radius-lg); background: #fff; text-align: left; }
+.co-places button:hover { border-color: var(--panel-accent); }
+.co-places button[data-state="Ocupada"] { border-color: #a9d8b3; background: #f3fbf4; }
+.co-places button[data-state="Con pedido"] { border-color: #ecd08d; background: #fffaf0; }
+.co-places small { flex-basis: 100%; color: var(--panel-muted); font-size: .82rem; }
+.co-account article { display: grid; gap: .4rem; padding-block: .75rem; border-top: 1px solid var(--panel-line); }
+.co-account header { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.co-account header b { margin-left: auto; }
+.co-account article p { font-size: .9rem; }
+.co-service { white-space: nowrap; display: inline-flex; align-items: center; gap: .4rem; }
+.co-service svg { white-space: nowrap; color: var(--panel-accent); }
+.co-expanded:hover { background: transparent !important; }
+.panel-data .co-expanded td { padding-bottom: .75rem; border-top: 0; }
+@container datos (max-width: 42rem) {
+  .panel-data .co-expanded { border-top: 0; padding-top: 0; }
+  .co-orders tr:not(.co-expanded) td:is(:nth-child(2), :nth-child(5)) { grid-row: 2; }
+  .co-orders tr:not(.co-expanded) td:is(:nth-child(3), :nth-child(6)) { grid-row: 3; }
+  .co-orders td:nth-child(6) select { max-width: 9.5rem; }
+}
+@container datos (max-width: 20rem) {
+  .co-orders td:nth-child(6) select { max-width: 7.5rem; padding-inline: .5rem .25rem; }
+}
+@media (max-width: 640px) {
+  .co-filters > * { flex: 1 1 calc(50% - .25rem); }
+  .nonitas-admin .co-sell { display: none; }
+}

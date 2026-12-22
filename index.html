@@ -1,13 +1,80 @@
 <!doctype html>
-<html lang="en">
+<html lang="es-CO">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>la-temporada</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#fffbf0" />
+    <meta
+      name="description"
+      content="Gorros navideños, camisetas de Colombia y detalles para cada fecha. Arma tu pedido en La Temporada y envíalo por WhatsApp."
+    />
+    <link rel="icon" type="image/png" href="/temporada/icono.png" />
+    <link rel="apple-touch-icon" href="/temporada/icono.png" />
+    <link rel="preload" as="font" type="font/woff2" href="/temporada/nunito.woff2" crossorigin />
+    <title>La Temporada | Detalles para cada fecha</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      #root[inert] {
+        visibility: hidden;
+      }
+      #welcome {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: #fffbf0;
+        color: #c1121f;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        font: 700 1rem system-ui;
+        touch-action: none;
+      }
+      #welcome img {
+        mix-blend-mode: multiply;
+      }
+      #welcome:after {
+        content: '';
+        height: 4px;
+        border-radius: 4px;
+        background: #e63946;
+        width: 100%;
+        animation: load 2s ease-out;
+        transform-origin: left;
+      }
+      @keyframes load {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #welcome:after {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <div id="welcome" role="status">
+      <img
+        src="/temporada/logo-completo.webp"
+        width="320"
+        height="191"
+        alt="La Temporada"
+        fetchpriority="high"
+      />
+      <p>Preparando el catálogo…</p>
+      <noscript
+        >Activa JavaScript para ver el catálogo o
+        <a href="https://wa.me/573135707125">escríbenos por WhatsApp</a
+        >.</noscript
+      >
+    </div>
+    <div id="root" inert aria-hidden="true"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

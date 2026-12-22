@@ -1,0 +1,243 @@
+.breb-module, .breb-celebration, .breb-detail, .breb-fullscreen { --panel-tap: 44px; --breb-red: #c1121f; --breb-red-deep: #8e0e18; --breb-sun: #f5c518; --breb-cream: #fff1c7; }
+.breb-module {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 56rem;
+  margin-inline: auto;
+  min-inline-size: 0;
+}
+.breb-views {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
+  border-bottom: 1px solid var(--panel-line);
+}
+.breb-views a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-block-size: 44px;
+  padding-inline: 0.35rem;
+  border-bottom: 2px solid transparent;
+  text-align: center;
+  font-weight: 750;
+}
+.breb-views a { border-bottom-width: 3px; color: var(--panel-muted); }
+.breb-views a[aria-current] { border-color: var(--breb-red); color: var(--breb-red-deep); }
+.breb-receive {
+  display: grid;
+  gap: clamp(0.65rem, 2vw, 1.3rem);
+}
+.breb-receive-title { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.8rem; row-gap: 0.1rem; }
+.breb-logo { grid-row: span 2; inline-size: clamp(3rem, 12vw, 4.25rem); block-size: auto; }
+/* En móvil el logo ya está en la barra superior. */
+@media (max-width: 1023px) { .breb-logo { display: none; } .breb-receive-title { grid-template-columns: minmax(0, 1fr); } }
+.breb-receive-title h2 { color: var(--breb-red-deep); }
+.breb-receive-title h2 { font: 800 clamp(1.6rem, 5vw, 2.25rem)/1.12 var(--display); }
+.breb-qr-shell { position: relative; display: grid; place-items: center; min-inline-size: 0; padding: 1.5rem 1.25rem; }
+.breb-qr-shell .breb-qr { border-radius: 0.9rem; outline: 2px dashed #c1121f99; outline-offset: 0.6rem; }
+.breb-spark { position: absolute; fill: var(--breb-sun); filter: drop-shadow(0 1px 1px #b8860b55); pointer-events: none; }
+.breb-spark-a { inline-size: 1.9rem; top: 0.1rem; left: 12%; }
+.breb-spark-b { inline-size: 1.1rem; top: 1.6rem; left: 6%; }
+.breb-spark-c { inline-size: 1.7rem; bottom: 0.3rem; right: 12%; }
+.breb-spark-d { inline-size: 1rem; bottom: 1.8rem; right: 6%; }
+.breb-qr { display: block; inline-size: min(100%, 49svh, 17rem); block-size: auto; object-fit: contain; background: #fff; }
+.breb-receive-copy { display: grid; align-content: center; gap: 0.6rem; min-inline-size: 0; }
+.breb-key { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem 0.75rem; flex-wrap: wrap; }
+.breb-key > div { display: grid; min-inline-size: 0; gap: 0.1rem; }
+.breb-key span { color: var(--panel-muted); font-size: var(--text-s); }
+.breb-key strong { color: var(--breb-red-deep);  font-size: clamp(1.3rem, 5vw, 1.75rem); letter-spacing: 0.045em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; user-select: text; }
+.breb-receive-copy > button { justify-self: start; }
+.breb-monitor { min-inline-size: 0; border-top: 1px solid var(--panel-line); padding-top: 0.55rem; }
+.breb-monitor-message { display: flex; align-items: center; gap: 0.55rem; color: var(--panel-deep); }
+.breb-monitor-message p { color: var(--panel-muted); font-size: var(--text-s); overflow-wrap: anywhere; }
+.breb-monitor-message[data-received='true'] { animation: breb-rise 0.45s ease-out both; }
+.breb-monitor-message[data-received='true'] > svg { flex: none; color: var(--breb-red); animation: breb-pop 0.5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.breb-monitor-message[data-received='true'] strong { color: var(--breb-red-deep); }
+.breb-monitor-message[data-received='true'] p { color: var(--panel-ink); font-size: 0.95rem; }
+.breb-monitor-message[data-received='true'] b { white-space: nowrap; color: var(--breb-red-deep); background: linear-gradient(transparent 62%, var(--breb-cream) 0); }
+.breb-progress { color: var(--breb-red); animation: breb-spin 1.25s linear infinite; }
+@keyframes breb-spin { to { transform: rotate(360deg); } }
+.breb-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+html:has(.panel-dialog[open] > :is(.breb-fullscreen, .breb-celebration)) { scrollbar-gutter: auto; }
+.panel-dialog[open]:has(> .breb-fullscreen, > .breb-celebration) { padding: 0; background: white; }
+.panel-dialog > :is(.breb-fullscreen, .breb-celebration) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: clamp(0.75rem, 3dvh, 2rem);
+  width: 100%;
+  height: 100%;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  border-radius: 0;
+  text-align: center;
+  animation: none;
+}
+.breb-fullscreen > :is(.breb-dialog-head, .breb-monitor, .breb-full-key) { flex: none; }
+.breb-fullscreen .breb-dialog-head { justify-content: center; }
+.breb-full-logo { display: block; height: clamp(4.5rem, 16dvh, 11rem); width: auto; max-width: 60vw; object-fit: contain; }
+.breb-fullscreen .panel-icon { position: absolute; top: max(0.5rem, var(--safe)); right: max(0.5rem, env(safe-area-inset-right)); }
+.breb-fullscreen .breb-qr { inline-size: min(100%, 65dvh, 44rem); min-height: 0; }
+.breb-full-key { display: grid; gap: 0.2rem; font-weight: 750; color: var(--panel-muted); }
+.breb-full-key strong {
+  font: 900 clamp(2.25rem, 12vw, 4.5rem)/1.08 var(--display);
+  color: var(--breb-red);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.035em;
+  user-select: all;
+}
+.breb-fullscreen .breb-monitor { border: 0; padding: 0; font-size: 0.9rem; }
+.breb-fullscreen .breb-credit {
+  flex: none;
+  width: calc(100% + max(1rem, env(safe-area-inset-left)) + max(1rem, env(safe-area-inset-right)));
+  margin: auto calc(-1 * max(1rem, env(safe-area-inset-right))) calc(-1 * max(0.75rem, env(safe-area-inset-bottom))) calc(-1 * max(1rem, env(safe-area-inset-left)));
+  padding: 0.55rem 1rem max(0.55rem, env(safe-area-inset-bottom));
+  background: #000;
+  color: #fff;
+  font: 500 0.8rem/1.4 Poppins, sans-serif;
+  text-align: center;
+}
+@font-face {
+  font-family: Poppins;
+  src: url('/temporada/poppins-medium.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+.breb-fullscreen .breb-monitor-message { justify-content: center; }
+.breb-fullscreen .breb-monitor-message:not([data-received='true']) p { display: none; }
+@media (max-height: 32rem) {
+  .panel-dialog > .breb-fullscreen { gap: 0.45rem; padding-block: max(0.35rem, var(--safe)) max(0.35rem, var(--bottom)); }
+  .breb-fullscreen .breb-credit { margin-bottom: calc(-1 * max(0.35rem, var(--bottom))); padding-block: 0.25rem max(0.25rem, var(--bottom)); }
+  .breb-fullscreen .breb-full-logo { height: 14dvh; }
+  .breb-full-key { font-size: 0.8rem; }
+  .breb-full-key strong { font-size: 8dvh; }
+  .breb-fullscreen .breb-monitor-message { font-size: 0.8rem; }
+}
+.breb-history { min-width: 0; display: grid; gap: 0.75rem; }
+.breb-history-head, .breb-dates { display: grid; gap: 0.65rem; }
+.breb-history-head h2 { align-self: center; }
+.breb-dates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.breb-history label { display: grid; gap: 0.25rem; min-inline-size: 0; color: var(--panel-muted); font-weight: 700; }
+.breb-history :is(input, select) { display: block; width: 100%; min-inline-size: 0; min-block-size: 44px; }
+.breb-history-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.2rem 0.7rem; padding: 0.65rem 0; border-block: 1px solid var(--panel-line); }
+.breb-total { color: var(--breb-red-deep); font: 800 clamp(1.45rem, 6vw, 2rem)/1.15 var(--display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.breb-day h3 { padding: 0.5rem 0; color: var(--panel-muted); font-size: 0.91rem; font-weight: 750; }
+.breb-day ul { list-style: none; padding: 0; margin: 0; }
+.breb-day li { border-bottom: 1px solid var(--panel-line); }
+.breb-entry { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto; align-items: center; text-align: start; width: 100%; gap: 0.4rem; padding: 0.55rem 0; min-block-size: 56px; }
+.breb-entry:hover { background: var(--panel-soft); }
+.breb-entry-person, .breb-entry-value { display: grid; gap: 0.18rem; min-inline-size: 0; }
+.breb-entry-person strong { font-size: 0.96rem; overflow-wrap: anywhere; }
+.breb-entry-person time { color: var(--panel-muted); font-size: var(--text-s); }
+.breb-entry-value { justify-items: end; max-inline-size: 8rem; }
+.breb-entry-value strong { color: var(--panel-deep); font-size: 1.02rem; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.breb-entry > svg { color: var(--panel-muted); }
+.breb-status { display: inline-flex; align-items: center; gap: 0.25rem; width: fit-content; padding: 0.15rem 0.4rem; border-radius: 1rem; background: #f5eac1; color: #624513; font-size: 0.76rem; font-weight: 750; }
+.breb-status[data-verified='true'] { background: #fde4e2; color: var(--breb-red-deep); }
+.breb-pages { display: flex; align-items: center; justify-content: center; gap: 0.75rem; }
+.breb-history-message { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0.7rem; padding: 0.5rem 0.6rem; border-radius: var(--panel-radius); background: var(--panel-warn-bg); color: #5c3a00; }
+.breb-detail { display: grid; gap: 0.55rem; padding: 0.85rem; inline-size: min(100%, 27rem); }
+.breb-detail-amount { display: flex; align-items: center; gap: 0.55rem 0.8rem; flex-wrap: wrap; }
+.breb-detail dl { display: grid; gap: 0.65rem; margin: 0; }
+.breb-detail dt { color: var(--panel-muted); font-weight: 750; font-size: var(--text-s); }
+.breb-detail dd { margin: 0; overflow-wrap: anywhere; }
+.breb-preferences { padding-block: 0.25rem; border-top: 1px solid var(--panel-line); }
+.breb-preferences summary { min-block-size: 44px; padding-block: 0.6rem; cursor: pointer; font-weight: 750; }
+.breb-preferences .panel-note { margin-top: 0.45rem; }
+.breb-audio-controls { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.breb-audio-controls [aria-pressed='true'] { color: var(--panel-ink); background: var(--breb-cream); border-color: var(--breb-sun); }
+.breb-module :is(.panel-primary, .panel-secondary, .panel-icon), .breb-celebration :is(a, button), .breb-dialog-head button { min-inline-size: 44px; min-block-size: 44px; }
+/* Botones con la cara de la tienda: píldoras rojas con degradado. */
+:is(.breb-module, .breb-fullscreen) :is(.panel-primary, .panel-secondary) { border-radius: 99px; padding-inline: 1.15rem; }
+.nonitas-admin :is(.breb-module, .breb-fullscreen) .panel-primary { background: linear-gradient(180deg, #d81f2c, #ad0f1a); box-shadow: 0 0.35rem 0.8rem #c1121f33; }
+.nonitas-admin :is(.breb-module, .breb-fullscreen) .panel-primary:hover:not(:disabled) { background: var(--breb-red-deep); }
+.nonitas-admin :is(.breb-module, .breb-fullscreen) .panel-secondary { border-color: #e6b9b5; color: var(--breb-red-deep); }
+@media (max-width: 430px) {
+  .admin-content:has(.breb-module) { padding-inline: max(0.55rem, env(safe-area-inset-left)) max(0.55rem, env(safe-area-inset-right)); }
+  .panel-dock button { min-inline-size: 0; display: grid; }
+  .panel-dock button > span { max-inline-size: 100%; }
+}
+@media (min-width: 40rem) {
+  .breb-receive { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'title qr' 'details qr' 'monitor qr'; }
+  .breb-receive-title { grid-area: title; align-self: end; }
+  .breb-receive-copy { grid-area: details; }
+  .breb-qr-shell { grid-area: qr; }
+  .breb-receive > .breb-monitor { grid-area: monitor; align-self: start; }
+  .breb-history-head { grid-template-columns: 1fr minmax(12rem, auto); }
+  .breb-dates { max-inline-size: 30rem; margin-inline-start: auto; }
+  .breb-entry { gap: 0.75rem; }
+  .breb-entry-value { max-inline-size: none; }
+}
+
+/* Pago confirmado: celebración a pantalla completa que luego se recoge en una franja. */
+.breb-celebration { color: var(--panel-ink); }
+.breb-celebration-body { display: grid; justify-items: center; gap: clamp(1rem, 4dvh, 2.5rem); width: min(100%, 40rem); }
+.breb-celebration-copy { display: grid; justify-items: center; gap: clamp(0.5rem, 1.6dvh, 1rem); min-width: 0; }
+.breb-celebration-copy p { margin: 0; overflow-wrap: anywhere; }
+.breb-celebration-kicker { display: flex; align-items: center; gap: 0.4rem; color: #087044; font-size: clamp(1rem, 4.5vw, 1.4rem); font-weight: 850; }
+.breb-celebration-kicker svg { width: 1.5em; height: 1.5em; animation: breb-pop 0.38s ease-out; }
+.breb-celebration-owner { font-size: clamp(1.1rem, 4.6vw, 1.45rem); line-height: 1.3; text-wrap: balance; }
+.breb-celebration-amount {
+  color: var(--breb-red);
+  font: 900 min(13vw, 5rem)/1.08 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  animation: breb-rise 0.35s ease-out;
+}
+.breb-celebration-amount[data-long='true'] { font-size: min(9vw, 3.75rem); }
+.breb-celebration-payer { font-size: clamp(1.1rem, 4.6vw, 1.4rem); }
+.breb-celebration-meta { color: var(--panel-muted); font-size: 0.92rem; }
+.breb-celebration-meta span { display: block; }
+.breb-celebration .breb-celebration-continue { flex: none; padding: 0.65rem 2rem; border-radius: 99px; background: var(--breb-red); color: white; font-weight: 800; }
+.breb-celebration-continue:hover { background: var(--breb-red-deep); }
+@media (max-height: 32rem) {
+  .breb-celebration-body { grid-template-columns: 28% 1fr; align-items: center; gap: 0.6rem; }
+  .breb-celebration-body .breb-full-logo { width: 100%; height: auto; }
+  .breb-celebration-copy { gap: 0.25rem; }
+  .breb-celebration-copy p { font-size: 0.95rem; }
+  .breb-celebration-copy strong.breb-celebration-amount { font-size: min(7vw, 13dvh); }
+}
+
+.breb-celebration[data-phase='toast'] {
+  position: fixed;
+  z-index: 60;
+  inset: auto max(0.55rem, env(safe-area-inset-right)) calc(var(--dock-height, 0px) + 0.65rem) auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: min(27rem, calc(100% - max(0.55rem, env(safe-area-inset-left)) - max(0.55rem, env(safe-area-inset-right))));
+  padding: 0.7rem 0.5rem 0.7rem 0.75rem;
+  border-radius: 1.1rem;
+  background: linear-gradient(135deg, #c1121f, #8e0e18);
+  color: #fff;
+  box-shadow: 0 0.8rem 2rem #8e0e1855;
+  animation: breb-toast-in 0.55s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+.breb-celebration[data-phase='toast'] .breb-celebration-body { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: 0.7rem; text-align: start; }
+.breb-celebration-logo { inline-size: 2.75rem; block-size: 2.75rem; padding: 0.3rem; border-radius: 50%; background: #fff; object-fit: contain; }
+.breb-celebration[data-phase='toast'] .breb-celebration-copy { justify-items: start; gap: 0.05rem; }
+.breb-celebration[data-phase='toast'] .breb-celebration-copy > * { animation: none; }
+.breb-celebration[data-phase='toast'] .breb-celebration-kicker { color: var(--breb-sun); font-size: 0.72rem; }
+.breb-celebration[data-phase='toast'] :is(.breb-celebration-owner, .breb-celebration-payer) { font-size: 0.88rem; }
+.breb-celebration[data-phase='toast'] :is(.breb-celebration-owner b, .breb-celebration-payer b) { color: #fff; }
+.breb-celebration[data-phase='toast'] .breb-celebration-amount { color: var(--breb-sun); font-size: 1.6rem; }
+/* La franja va al grano: fecha y referencia quedan en el historial. */
+.breb-celebration[data-phase='toast'] .breb-celebration-meta { display: none; }
+.breb-celebration-actions { display: grid; justify-items: end; align-self: stretch; align-content: space-between; }
+.breb-celebration-actions a { display: flex; align-items: center; color: #fff; font-size: 0.82rem; font-weight: 750; text-decoration: underline; white-space: nowrap; }
+.breb-celebration-actions button { display: grid; place-items: center; border-radius: 50%; color: #fff; }
+.breb-celebration-actions button:hover { background: #ffffff26; }
+.nonitas-admin:has(.sale-bar) .breb-celebration[data-phase='toast'] { bottom: calc(var(--dock-height, 0px) + 4.75rem); }
+
+@keyframes breb-rise { from { opacity: 0; transform: translateY(0.9rem); } }
+@keyframes breb-pop { 0% { transform: scale(0.6); } 100% { transform: scale(1); } }
+@keyframes breb-toast-in { from { opacity: 0; transform: translateY(2.5rem) scale(0.9); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .breb-progress, .breb-celebration, .breb-celebration *, .breb-monitor-message, .breb-monitor-message > svg { animation: none !important; }
+}
