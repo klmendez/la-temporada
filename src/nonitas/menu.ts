@@ -75,8 +75,8 @@ export const products: Product[] = [
   { photo: 'kit-arte-maletin', category: 'Juguetería', name: 'Kit de arte en maletín', price: 70000, description: 'Trae colores, marcadores, pinceles, acuarelas y más.' },
   { photo: 'kit-maquillaje', category: 'Juguetería', name: 'Kit de maquillaje infantil', price: 0, description: 'Desde $50.000.' },
   { photo: 'squishy-antiestres', category: 'Juguetería', name: 'Squishy antiestrés', price: 0, description: 'Pequeños y grandes, desde $10.000 hasta $50.000 según el tamaño.' },
-  { photo: 'bloques-construccion', category: 'Juguetería', name: 'Bloques de construcción', price: 0, description: 'En tamaño pequeño, mediano y grande, desde $10.000.' },
-  { photo: 'pistola-hidrogel', category: 'Juguetería', name: 'Pistola de hidrogel M416', price: 0, description: 'En tamaño pequeño, mediano y grande, desde $60.000 hasta $120.000.' },
+  { photo: 'bloques-construccion', category: 'Juguetería', name: 'Bloques de construcción', price: 0, description: 'En tamaño pequeño, mediano y grande, desde $10.000.', imageUrl: '/temporada/carta/catalogo-bloques-construccion.webp' },
+  { photo: 'pistola-hidrogel', category: 'Juguetería', name: 'Pistola de hidrogel M416', price: 0, description: 'En tamaño pequeño, mediano y grande, desde $60.000 hasta $120.000.', imageUrl: '/temporada/carta/catalogo-juguete-hidrogel.webp' },
 ]
 export const categories = [
   ...Array.from(new Set(products.map((p) => p.category))),
