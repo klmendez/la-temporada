@@ -27,7 +27,10 @@ function enviarPushBreb(project, key, api) {
 function autorizacionPushBreb(origin, batch) {
   const encode = value => Utilities.base64EncodeWebSafe(value).replace(/=+$/, '');
   const header = encode(JSON.stringify({typ: 'JWT', alg: 'ES256'}));
-  const claims = encode(JSON.stringify({aud: origin, exp: Math.floor(Date.now()/1000)+3600, sub: 'https://klmendez.github.io/la-temporada/'}));
+  // APNs pide reutilizar el JWT. Un mismo origen conserva el token durante seis horas.
+  const windowSeconds = 6 * 3600;
+  const expires = (Math.floor(Date.now() / 1000 / windowSeconds) + 2) * windowSeconds;
+  const claims = encode(JSON.stringify({aud: origin, exp: expires, sub: 'https://klmendez.github.io/la-temporada/'}));
   const input = header + '.' + claims;
   const hash = Uint8Array.from(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, input, Utilities.Charset.UTF_8));
   const signature = BrebVapid.sign(hash, Uint8Array.from(Utilities.base64DecodeWebSafe(batch.privateKey + '=')));

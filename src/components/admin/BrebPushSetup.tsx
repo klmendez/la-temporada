@@ -32,11 +32,11 @@ export default function BrebPushSetup({ suspended }: { suspended: boolean }) {
   const setup = useRef<Awaited<ReturnType<typeof prepare>> | null>(null)
   const dismissed = useRef(false)
   const close = () => { dismissed.current = true; setOpen(false) }
-  const save = useCallback(async (test: boolean) => {
+  const save = useCallback(async (test: boolean, granted?: PushSubscription) => {
     const current = setup.current
     if (!current) throw Error('configuration')
     const manager = current.registration.pushManager
-    const subscription = await manager.getSubscription() ?? await manager.subscribe({
+    const subscription = granted ?? await manager.getSubscription() ?? await manager.subscribe({
       userVisibleOnly: true, applicationServerKey: current.applicationServerKey,
     })
     const { error } = await supabase!.rpc('register_breb_push', { p_endpoint: subscription.endpoint, p_qr: qr(), p_test: test })
@@ -85,14 +85,22 @@ export default function BrebPushSetup({ suspended }: { suspended: boolean }) {
     setBusy(true)
     setError('')
     try {
-      const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission()
-      if (permission !== 'granted') { setError(permission === 'denied' ? 'Los avisos están bloqueados en los ajustes de este sitio.' : 'Puedes activarlos cuando quieras.'); return }
-      setup.current ??= await prepare()
-      setReady(true)
-      await save(true)
+      if (!setup.current) {
+        setup.current = await prepare()
+        setReady(true)
+        return
+      }
+      // Safari requiere iniciar la suscripción directamente desde el toque de la trabajadora.
+      const { registration, applicationServerKey } = setup.current
+      const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })
+      await save(true, subscription)
       setActive(true)
       setTested(true)
-    } catch { setError('No pudimos registrar el equipo. Comprueba la conexión y vuelve a intentar.') }
+    } catch {
+      setError(Notification.permission === 'denied' ? 'El permiso está bloqueado en los ajustes del dispositivo.'
+        : Notification.permission === 'default' ? 'Puedes activar el permiso cuando quieras.'
+        : 'No pudimos registrar el equipo. Comprueba la conexión y vuelve a intentar.')
+    }
     finally { setBusy(false) }
   }
 
