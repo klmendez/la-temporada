@@ -42,6 +42,7 @@ export default function ProductPhoto({
       alt={alt}
       // Las fotos con fondo (no recortadas) se muestran como foto, sin sombra de recorte.
       data-kind={dimensions && matchesCatalogPhoto ? undefined : 'foto'}
+      data-video-product={product.photo.startsWith('video-') ? '' : undefined}
       decoding="async"
       loading={eager ? 'eager' : 'lazy'}
     />

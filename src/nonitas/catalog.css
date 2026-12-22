@@ -386,3 +386,7 @@ img[data-kind='foto'] {
 .product-image:has(img[data-kind='foto'])::before {
   display: none;
 }
+.product-image img[data-video-product] {
+  object-fit: contain;
+  background: #fff;
+}
